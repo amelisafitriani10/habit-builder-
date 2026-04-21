@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>30 Days Habit Builder - Aesthetic</title>
+    
+    <!-- Fonts & Tailwind -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons & Confetti -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FDFBF7',
+                        soft: {
+                            purple: '#E9E4F0',
+                            purpleText: '#8A76A6',
+                            green: '#E4F0E8',
+                            greenText: '#76A687',
+                            blue: '#E4EDF0',
+                            blueText: '#7694A6',
+                            peach: '#F0E4E4',
+                            peachText: '#A67676'
+                        }
+                    },
+                    boxShadow: {
+                        'aesthetic': '0 20px 40px -15px rgba(138, 118, 166, 0.15)',
+                        'aesthetic-sm': '0 10px 20px -10px rgba(138, 118, 166, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            background-image: 
+                radial-gradient(at 100% 0%, hsla(276, 40%, 94%, 1) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(162, 30%, 94%, 1) 0px, transparent 50%);
+            min-height: 100vh;
+            color: #4A4A4A;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Hide Scrollbar */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .habit-node {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .habit-node.active {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 4px rgba(255,255,255,0.8), 0 10px 20px -5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        .habit-node.completed {
+            transform: scale(1);
+        }
+
+        /* Glass effect for active elements */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-200">
+
+    <div class="app-container flex flex-col">
+        
+        <!-- ================= SETUP SCREEN ================= -->
+        <div id="setupScreen" class="flex-1 flex flex-col justify-center animate-fade-up">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-soft-purple text-soft-purpleText mb-4 shadow-aesthetic-sm">
+                    <i data-lucide="sparkles" class="w-8 h-8"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 tracking-tight mb-2">Mulai Kebiasaan Baru</h1>
+                <p class="text-gray-500 text-sm">Pilih satu target untuk 30 hari ke depan.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <!-- Preset Options -->
+                <button onclick="selectHabit('Olahraga Rutin', 'dumbbell', 'bg-soft-peach', 'text-soft-peachText', 'border-soft-peachText')" class="preset-btn bg-white p-5 rounded-3xl border-2 border-transparent hover:border-soft-peachText hover:shadow-aesthetic transition-all text-left group">
+                    <i data-lucide="dumbbell" class="w-7 h-7 text-soft-peachText mb-3 group-hover:scale-110 transition-transform"></i>
+                    <h3 class="font-semibold text-gray-800">Olahraga</h3>
+                </button>
+                
+                <button onclick="selectHabit('Membaca Buku', 'book-open', 'bg-soft-blue', 'text-soft-blueText', 'border-soft-blueText')" class="preset-btn bg-white p-5 rounded-3xl border-2 border-transparent hover:border-soft-blueText hover:shadow-aesthetic transition-all text-left group">
+                    <i data-lucide="book-open" class="w-7 h-7 text-soft-blueText mb-3 group-hover:scale-110 transition-transform"></i>
+                    <h3 class="font-semibold text-gray-800">Membaca</h3>
+                </button>
+
+                <button onclick="selectHabit('Meditasi', 'leaf', 'bg-soft-green', 'text-soft-greenText', 'border-soft-greenText')" class="preset-btn bg-white p-5 rounded-3xl border-2 border-transparent hover:border-soft-greenText hover:shadow-aesthetic transition-all text-left group">
+                    <i data-lucide="leaf" class="w-7 h-7 text-soft-greenText mb-3 group-hover:scale-110 transition-transform"></i>
+                    <h3 class="font-semibold text-gray-800">Meditasi</h3>
+                </button>
+
+                <button onclick="selectHabit('Bangun Pagi', 'sun', 'bg-soft-purple', 'text-soft-purpleText', 'border-soft-purpleText')" class="preset-btn bg-white p-5 rounded-3xl border-2 border-transparent hover:border-soft-purpleText hover:shadow-aesthetic transition-all text-left group">
+                    <i data-lucide="sun" class="w-7 h-7 text-soft-purpleText mb-3 group-hover:scale-110 transition-transform"></i>
+                    <h3 class="font-semibold text-gray-800">Bangun Pagi</h3>
+                </button>
+            </div>
+            
+            <!-- Custom Input -->
+            <div class="relative mb-8">
+                <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                    <i data-lucide="edit-2" class="w-5 h-5 text-gray-400"></i>
+                </div>
+                <input type="text" id="customHabit" placeholder="Atau tulis kebiasaanmu sendiri..." class="w-full bg-white rounded-2xl py-4 pl-12 pr-4 shadow-aesthetic-sm border-0 focus:ring-2 focus:ring-soft-purpleText focus:outline-none transition-all text-gray-700">
+            </div>
+
+            <button onclick="startJourney()" class="w-full bg-gray-900 text-white rounded-2xl py-4 font-semibold shadow-xl hover:-translate-y-1 hover:shadow-2xl transition-all active:scale-95 flex justify-center items-center gap-2">
+                Mulai Perjalanan
+                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+
+        <!-- ================= MAIN SCREEN ================= -->
+        <div id="mainScreen" class="hidden flex-col flex-1 animate-fade-up">
+            
+            <!-- Header -->
+            <header class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-1">Tantangan 30 Hari</h2>
+                    <h1 id="displayHabitName" class="text-2xl font-bold text-gray-800">Nama Habit</h1>
+                </div>
+                <button onclick="resetApp()" class="w-10 h-10 rounded-full bg-white shadow-aesthetic-sm flex items-center justify-center text-gray-400 hover:text-red-400 hover:bg-red-50 transition-all">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                </button>
+            </header>
+
+            <!-- Stats Card -->
+            <div class="glass-card rounded-3xl p-6 shadow-aesthetic mb-8 flex justify-between items-center relative overflow-hidden">
+                <div class="z-10">
+                    <p class="text-sm text-gray-500 font-medium mb-1">Progress Saat Ini</p>
+                    <div class="flex items-baseline gap-1">
+                        <span id="displayDay" class="text-4xl font-extrabold text-gray-800">0</span>
+                        <span class="text-lg text-gray-400 font-medium">/ 30</span>
+                    </div>
+                </div>
+                <div class="z-10 text-right flex flex-col items-end">
+                    <p class="text-sm text-gray-500 font-medium mb-1">Current Streak</p>
+                    <div class="inline-flex items-center gap-1.5 bg-orange-100 text-orange-600 px-3 py-1.5 rounded-full font-bold text-sm">
+                        <i data-lucide="flame" class="w-4 h-4 fill-orange-500 text-orange-500"></i>
+                        <span id="displayStreak">0 Hari</span>
+                    </div>
+                </div>
+
+                <!-- Background Icon -->
+                <i id="bgIcon" data-lucide="star" class="absolute -right-4 -bottom-4 w-32 h-32 text-gray-900 opacity-[0.03] rotate-12"></i>
+            </div>
+
+            <!-- 30 Day Grid -->
+            <div class="bg-white rounded-3xl p-6 shadow-aesthetic-sm border border-white/50 mb-8">
+                <div id="gridContainer" class="grid grid-cols-5 sm:grid-cols-6 gap-3 sm:gap-4 place-items-center">
+                    <!-- Nodes will be generated here -->
+                </div>
+            </div>
+
+            <!-- Action Area -->
+            <div class="mt-auto pb-4">
+                <button id="checkInBtn" onclick="checkInToday()" class="w-full bg-gray-900 text-white rounded-3xl py-4.5 p-4 font-bold text-lg shadow-xl hover:-translate-y-1 hover:shadow-2xl transition-all active:scale-95 flex justify-center items-center gap-2 group relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed">
+                    <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                    <i data-lucide="check-circle" class="w-6 h-6 relative z-10"></i>
+                    <span id="checkInText" class="relative z-10">Check-in Hari Ini!</span>
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // Data State
+        let habitData = {
+            name: '',
+            icon: 'star',
+            bgColor: 'bg-soft-purple',
+            textColor: 'text-soft-purpleText',
+            borderColor: 'border-soft-purpleText',
+            currentDay: 0, // 0 to 30
+            streak: 0,
+            history: Array(30).fill(false) // false = belum, true = selesai
+        };
+
+        // DOM Elements
+        const setupScreen = document.getElementById('setupScreen');
+        const mainScreen = document.getElementById('mainScreen');
+        const customHabitInput = document.getElementById('customHabit');
+        
+        // Select Habit Preset
+        function selectHabit(name, icon, bg, text, border) {
+            habitData.name = name;
+            habitData.icon = icon;
+            habitData.bgColor = bg;
+            habitData.textColor = text;
+            habitData.borderColor = border;
+            
+            // Visual feedback for selection
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-opacity-50');
+                if(btn.querySelector('h3').innerText === name) {
+                    btn.classList.add('ring-4', `ring-${border.split('-')[1]}`);
+                }
+            });
+            customHabitInput.value = '';
+        }
+
+        // Start Journey
+        function startJourney() {
+            // Check if custom input has value
+            if (customHabitInput.value.trim() !== '') {
+                habitData.name = customHabitInput.value.trim();
+                habitData.icon = 'star'; // default icon for custom
+                habitData.bgColor = 'bg-soft-purple';
+                habitData.textColor = 'text-soft-purpleText';
+                habitData.borderColor = 'border-soft-purpleText';
+            }
+
+            if (!habitData.name) {
+                alert('Silakan pilih atau tulis habit kamu terlebih dahulu!');
+                return;
+            }
+
+            // Save to localStorage (Optional, to persist refresh)
+            saveData();
+            
+            // Switch UI
+            setupScreen.classList.add('hidden');
+            mainScreen.classList.remove('hidden');
+            mainScreen.classList.add('flex');
+            
+            updateUI();
+        }
+
+        // Save and Load (Simple LocalStorage)
+        function saveData() {
+            localStorage.setItem('habitBuilderData', JSON.stringify(habitData));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('habitBuilderData');
+            if (saved) {
+                habitData = JSON.parse(saved);
+                setupScreen.classList.add('hidden');
+                mainScreen.classList.remove('hidden');
+                mainScreen.classList.add('flex');
+                updateUI();
+            }
+        }
+
+        // Reset App
+        function resetApp() {
+            if(confirm('Yakin ingin mereset seluruh perjalananmu?')) {
+                localStorage.removeItem('habitBuilderData');
+                location.reload();
+            }
+        }
+
+        // Update User Interface
+        function updateUI() {
+            // Header Stats
+            document.getElementById('displayHabitName').innerText = habitData.name;
+            document.getElementById('displayDay').innerText = habitData.currentDay;
+            document.getElementById('displayStreak').innerText = `${habitData.streak} Hari`;
+            
+            // Background Icon
+            const bgIcon = document.getElementById('bgIcon');
+            bgIcon.setAttribute('data-lucide', habitData.icon);
+            
+            // Re-render Grid
+            renderGrid();
+            
+            // Button State
+            const btn = document.getElementById('checkInBtn');
+            const btnText = document.getElementById('checkInText');
+            
+            if (habitData.currentDay >= 30) {
+                btn.disabled = true;
+                btnText.innerText = 'Tantangan Selesai! 🎉';
+                btn.classList.replace('bg-gray-900', 'bg-emerald-500');
+            } else {
+                btn.disabled = false;
+                btnText.innerText = `Check-in Hari ke-${habitData.currentDay + 1}`;
+            }
+
+            lucide.createIcons();
+        }
+
+        // Render 30 Day Grid
+        function renderGrid() {
+            const grid = document.getElementById('gridContainer');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 30; i++) {
+                const node = document.createElement('div');
+                const isCompleted = habitData.history[i];
+                const isCurrent = i === habitData.currentDay;
+                const isFuture = i > habitData.currentDay;
+
+                // Base classes
+                node.className = `habit-node relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center font-bold text-sm sm:text-base cursor-default select-none transition-all duration-300`;
+
+                if (isCompleted) {
+                    // Selesai
+                    node.classList.add(habitData.bgColor, habitData.textColor, 'shadow-sm');
+                    node.innerHTML = `<i data-lucide="check" class="w-5 h-5 sm:w-6 sm:h-6"></i>`;
+                } else if (isCurrent) {
+                    // Hari Ini (Aktif)
+                    node.classList.add('active', 'bg-white', 'text-gray-800', 'border-2', habitData.borderColor, 'animate-pulse', 'cursor-pointer');
+                    node.innerHTML = i + 1;
+                    node.onclick = checkInToday; // Allow clicking the node directly
+                } else {
+                    // Masa Depan (Terkunci)
+                    node.classList.add('bg-gray-50', 'text-gray-300', 'border', 'border-gray-100');
+                    node.innerHTML = i + 1;
+                }
+
+                grid.appendChild(node);
+            }
+        }
+
+        // Action: Check in for the active day
+        function checkInToday() {
+            if (habitData.currentDay >= 30) return;
+
+            // Trigger Confetti
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.8 },
+                colors: ['#A78BFA', '#6EE7B7', '#FBBF24']
+            });
+
+            // Update Data
+            habitData.history[habitData.currentDay] = true;
+            habitData.currentDay += 1;
+            habitData.streak += 1; // Assuming continuous clicks for this demo
+
+            saveData();
+            updateUI();
+        }
+
+        // Initialize App
+        lucide.createIcons();
+        loadData();
+
+    </script>
+</body>
+</html>
